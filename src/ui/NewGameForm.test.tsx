@@ -1,0 +1,34 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { NewGameForm } from './NewGameForm'
+import { LanguageProvider } from '../i18n/LanguageProvider'
+
+function renderForm(onStart = vi.fn()) {
+  render(
+    <LanguageProvider>
+      <NewGameForm onStart={onStart} />
+    </LanguageProvider>,
+  )
+  return onStart
+}
+
+test('builds a profile from the entered names and settings', async () => {
+  const onStart = renderForm()
+  await userEvent.type(screen.getByLabelText(/Player names/), 'Alice\nBob')
+  const balance = screen.getByLabelText(/Starting balance/)
+  await userEvent.clear(balance)
+  await userEvent.type(balance, '5000')
+  await userEvent.click(screen.getByRole('button', { name: 'Start' }))
+
+  expect(onStart).toHaveBeenCalledTimes(1)
+  const profile = onStart.mock.calls[0][0]
+  expect(profile.players.map((p: { name: string }) => p.name)).toEqual(['Alice', 'Bob'])
+  expect(profile.startingBalance).toBe(5000)
+  expect(profile.players[0].id).not.toBe(profile.players[1].id)
+})
+
+test('does not start with no player names', async () => {
+  const onStart = renderForm()
+  await userEvent.click(screen.getByRole('button', { name: 'Start' }))
+  expect(onStart).not.toHaveBeenCalled()
+})
