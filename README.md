@@ -18,6 +18,25 @@ npm test         # run the test suite once
 npm run build    # type-check and build for production
 ```
 
+## Progressive Web App (PWA)
+
+The app is installable and works offline (via `vite-plugin-pwa`): a manifest and
+a service worker cache the app shell. Since it is client-only (localStorage),
+everything runs without a network once loaded.
+
+- Regenerate icons after editing `icons-src/icon.svg`: `npm run icons`.
+- Install/offline requires a secure context (HTTPS or localhost) — over a plain
+  LAN `http://` origin the browser will not install or cache it.
+
+## Deployment (GitHub Pages)
+
+Pushing to `master` triggers `.github/workflows/deploy.yml`, which builds and
+publishes to GitHub Pages (HTTPS). The Vite `base` is `/banker/` for builds so
+asset paths match the project-pages URL. Enable it once in the repo:
+**Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Published URL: `https://juhaszviktor.github.io/banker/`.
+
 ## Architecture
 
 - **Domain** (`src/domain`): pure TypeScript. An append-only event log

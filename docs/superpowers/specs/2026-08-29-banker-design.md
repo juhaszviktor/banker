@@ -35,7 +35,6 @@ használható legyen (bővíthető *game profile* koncepció).
 - Backend, több eszköz, multiuser szinkron.
 - Több elmentett játék; export/import fájlba.
 - Automatikus kamat- és körkövetés.
-- PWA/offline telepítés — opcionális, a legvégére hagyható.
 
 ## 3. Architektúra és rétegek
 

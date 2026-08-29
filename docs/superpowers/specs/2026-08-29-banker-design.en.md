@@ -34,7 +34,6 @@ designed to be usable for other games later (extensible *game profile* concept).
 - Backend, multiple devices, multi-user sync.
 - Multiple saved games; export/import to file.
 - Automatic interest and round tracking.
-- PWA/offline install — optional, can be left to the very end.
 
 ## 3. Architecture and layers
 
