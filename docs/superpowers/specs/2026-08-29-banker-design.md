@@ -215,3 +215,9 @@ Egy oldal, mobile-first, CSS Grid/Flexbox, nagy érintőfelületek.
   külső könyvtár nélkül; en + hu.
 - Stílus: CSS (Grid/Flexbox), mobile-first; könyvtárválasztás az implementációs
   tervben pontosítható (pl. sima CSS modul vagy könnyű UI-kit — de nem kötelező).
+
+## 11. Kódolási konvenciók
+
+- **A forráskódban minden komment angolul** — függetlenül a UI nyelvétől. A
+  felhasználónak szánt szövegek fordítása az i18n-szótárakban él (6a. szakasz),
+  a kód kommentjei nem lokalizáltak.
