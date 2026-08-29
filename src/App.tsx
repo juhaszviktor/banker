@@ -3,6 +3,7 @@ import { useBank } from './app/useBank'
 import { useLang, useT } from './i18n/LanguageProvider'
 import type { Lang } from './i18n/dictionaries'
 import { ActionSheet } from './ui/ActionSheet'
+import { HistoryView } from './ui/HistoryView'
 import { NewGameForm } from './ui/NewGameForm'
 import { PlayerCard } from './ui/PlayerCard'
 
@@ -60,6 +61,12 @@ export function App() {
                 onClose={() => setSelectedId(null)}
               />
             )}
+            <HistoryView
+              events={bank.state.events}
+              players={bank.state.profile.players}
+              loanTypes={bank.state.profile.loanTypes}
+              currencyLabel={bank.state.profile.currencyLabel}
+            />
           </>
         )}
       </main>

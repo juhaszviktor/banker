@@ -32,6 +32,11 @@ export const en = {
   defaultLoanHome: 'Home loan',
   defaultLoanCar: 'Car loan',
   defaultLoanPersonal: 'Personal loan',
+  history: 'History',
+  bank: 'Bank',
+  noHistory: 'No transactions yet.',
+  loanTaken: 'Loan taken',
+  loanRepaid: 'Loan repaid',
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -68,6 +73,11 @@ export const hu: Record<TranslationKey, string> = {
   defaultLoanHome: 'Lakáshitel',
   defaultLoanCar: 'Autóhitel',
   defaultLoanPersonal: 'Személyi hitel',
+  history: 'Történet',
+  bank: 'Bank',
+  noHistory: 'Még nincs tranzakció.',
+  loanTaken: 'Hitelfelvétel',
+  loanRepaid: 'Törlesztés',
 }
 
 export const dictionaries: Record<Lang, Record<TranslationKey, string>> = { en, hu }
