@@ -3,6 +3,8 @@
 **Dátum:** 2026-08-29
 **Státusz:** jóváhagyott terv, implementáció előtt
 
+> Angol verzió: `2026-08-29-banker-design.en.md`.
+
 ## 1. Cél és kontextus
 
 Egy egyszerű alkalmazás, amely társasjáték közben kiváltja a papír alapú
