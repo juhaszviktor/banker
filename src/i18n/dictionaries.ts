@@ -16,6 +16,15 @@ export const en = {
   currency: 'Currency label',
   start: 'Start',
   noGame: 'No game in progress. Start a new one.',
+  amount: 'Amount',
+  credit: 'Credit',
+  debit: 'Debit',
+  transfer: 'Transfer',
+  takeLoan: 'Take loan',
+  repayLoan: 'Repay loan',
+  transferTo: 'Transfer to',
+  note: 'Note',
+  close: 'Close',
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -36,6 +45,15 @@ export const hu: Record<TranslationKey, string> = {
   currency: 'Pénznem felirata',
   start: 'Indítás',
   noGame: 'Nincs folyamatban játék. Indíts egy újat.',
+  amount: 'Összeg',
+  credit: 'Jóváírás',
+  debit: 'Terhelés',
+  transfer: 'Utalás',
+  takeLoan: 'Hitelfelvétel',
+  repayLoan: 'Törlesztés',
+  transferTo: 'Utalás ide',
+  note: 'Megjegyzés',
+  close: 'Bezárás',
 }
 
 export const dictionaries: Record<Lang, Record<TranslationKey, string>> = { en, hu }

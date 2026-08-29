@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useBank } from './app/useBank'
 import { useLang, useT } from './i18n/LanguageProvider'
 import type { Lang } from './i18n/dictionaries'
+import { ActionSheet } from './ui/ActionSheet'
 import { NewGameForm } from './ui/NewGameForm'
 import { PlayerCard } from './ui/PlayerCard'
 
@@ -8,6 +10,8 @@ export function App() {
   const t = useT()
   const { lang, setLang } = useLang()
   const bank = useBank()
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const selected = bank.derived?.players.find((p) => p.id === selectedId) ?? null
 
   return (
     <div className="app">
@@ -36,11 +40,26 @@ export function App() {
             <NewGameForm onStart={bank.newGame} />
           </>
         ) : (
-          <div className="player-grid">
-            {bank.derived.players.map((p) => (
-              <PlayerCard key={p.id} player={p} currencyLabel={bank.state!.profile.currencyLabel} />
-            ))}
-          </div>
+          <>
+            <div className="player-grid">
+              {bank.derived.players.map((p) => (
+                <PlayerCard
+                  key={p.id}
+                  player={p}
+                  currencyLabel={bank.state!.profile.currencyLabel}
+                  onSelect={setSelectedId}
+                />
+              ))}
+            </div>
+            {selected && (
+              <ActionSheet
+                player={selected}
+                players={bank.derived.players}
+                bank={bank}
+                onClose={() => setSelectedId(null)}
+              />
+            )}
+          </>
         )}
       </main>
     </div>
