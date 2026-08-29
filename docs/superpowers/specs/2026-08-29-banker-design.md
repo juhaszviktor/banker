@@ -181,7 +181,8 @@ Egy oldal, mobile-first, CSS Grid/Flexbox, nagy érintőfelületek.
   komponenseknek. Később lecserélhető teljes i18n-könyvtárra, ha szükség lesz rá.
 - **Tárolás és alapérték:** a választott nyelv **eszköz-szintű beállítás**, külön
   localStorage-kulcs alatt (`banker:lang`), nem a `GameState` része. Bármikor
-  váltható (nyelvválasztó a fejlécben). Első indításkor a böngésző nyelvéből
+  váltható (nyelvválasztó a fejlécben, zászló-gombokkal — inline SVG, hogy
+  minden platformon megbízhatóan jelenjen meg). Első indításkor a böngésző nyelvéből
   tippel: magyar → `hu`, egyébként `en`.
 - **Hatókör:** csak a UI-szövegek fordítandók. A felhasználó által megadott
   adatok (játékosnevek, jegyzetek) változatlanok maradnak. A pénznem-felirat a

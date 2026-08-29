@@ -179,7 +179,8 @@ A single page, mobile-first, CSS Grid/Flexbox, large touch targets.
   Can be swapped for a full i18n library later if needed.
 - **Storage and default:** the selected language is a **device-level setting**,
   under a separate localStorage key (`banker:lang`), not part of `GameState`. It
-  can be switched anytime (language switcher in the header). On first launch it
+  can be switched anytime (flag buttons in the header — inline SVG so they render
+  reliably on every platform). On first launch it
   guesses from the browser language: Hungarian → `hu`, otherwise `en`.
 - **Scope:** only UI strings are translated. User-provided data (player names,
   notes) stays unchanged. The currency label comes from

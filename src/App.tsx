@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { useBank } from './app/useBank'
-import { useLang, useT } from './i18n/LanguageProvider'
-import type { Lang } from './i18n/dictionaries'
+import { useT } from './i18n/LanguageProvider'
 import { ActionSheet } from './ui/ActionSheet'
 import { HistoryView } from './ui/HistoryView'
+import { LanguageSwitcher } from './ui/LanguageSwitcher'
 import { NewGameForm } from './ui/NewGameForm'
 import { PlayerCard } from './ui/PlayerCard'
 
 export function App() {
   const t = useT()
-  const { lang, setLang } = useLang()
   const bank = useBank()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = bank.derived?.players.find((p) => p.id === selectedId) ?? null
@@ -19,13 +18,7 @@ export function App() {
       <header className="app-header">
         <h1>{t('appTitle')}</h1>
         <div className="app-header__actions">
-          <label>
-            {t('language')}{' '}
-            <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-              <option value="en">{t('english')}</option>
-              <option value="hu">{t('hungarian')}</option>
-            </select>
-          </label>
+          <LanguageSwitcher />
           {bank.state && (
             <button type="button" onClick={() => bank.reset()}>
               {t('newGame')}
