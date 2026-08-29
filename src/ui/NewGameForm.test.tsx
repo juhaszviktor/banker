@@ -14,7 +14,8 @@ function renderForm(onStart = vi.fn()) {
 
 test('builds a profile from the entered names and settings', async () => {
   const onStart = renderForm()
-  await userEvent.type(screen.getByLabelText(/Player names/), 'Alice\nBob')
+  await userEvent.type(screen.getByLabelText('Player 1'), 'Alice')
+  await userEvent.type(screen.getByLabelText('Player 2'), 'Bob')
   const balance = screen.getByLabelText(/Starting balance/)
   await userEvent.clear(balance)
   await userEvent.type(balance, '5000')
@@ -25,6 +26,18 @@ test('builds a profile from the entered names and settings', async () => {
   expect(profile.players.map((p: { name: string }) => p.name)).toEqual(['Alice', 'Bob'])
   expect(profile.startingBalance).toBe(5000)
   expect(profile.players[0].id).not.toBe(profile.players[1].id)
+})
+
+test('can add and remove player rows', async () => {
+  renderForm()
+  expect(screen.getByLabelText('Player 1')).toBeInTheDocument()
+  expect(screen.getByLabelText('Player 2')).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: /Add player/ }))
+  expect(screen.getByLabelText('Player 3')).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Remove 3' }))
+  expect(screen.queryByLabelText('Player 3')).not.toBeInTheDocument()
 })
 
 test('does not start with no player names', async () => {

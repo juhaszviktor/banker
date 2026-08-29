@@ -9,22 +9,32 @@ interface Props {
 
 export function NewGameForm({ onStart }: Props) {
   const t = useT()
-  const [names, setNames] = useState('')
+  // Start with two empty rows; the banker adds/removes rows as needed.
+  const [names, setNames] = useState<string[]>(['', ''])
   const [startingBalance, setStartingBalance] = useState('1000')
   const [currency, setCurrency] = useState('Ft')
 
-  const parsedNames = names
-    .split('\n')
-    .map((n) => n.trim())
-    .filter((n) => n.length > 0)
-
+  const trimmed = names.map((n) => n.trim()).filter((n) => n.length > 0)
   const balanceValue = Number(startingBalance)
-  const canStart = parsedNames.length > 0 && Number.isFinite(balanceValue)
+  const canStart = trimmed.length > 0 && Number.isFinite(balanceValue)
+
+  function updateName(index: number, value: string) {
+    setNames((prev) => prev.map((n, i) => (i === index ? value : n)))
+  }
+
+  function addPlayer() {
+    setNames((prev) => [...prev, ''])
+  }
+
+  function removePlayer(index: number) {
+    // Keep at least one row so the form is never empty.
+    setNames((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev))
+  }
 
   function submit() {
     if (!canStart) return
     onStart({
-      players: parsedNames.map((name) => ({ id: newId(), name })),
+      players: trimmed.map((name) => ({ id: newId(), name })),
       startingBalance: balanceValue,
       currencyLabel: currency.trim() || 'Ft',
     })
@@ -38,10 +48,31 @@ export function NewGameForm({ onStart }: Props) {
         submit()
       }}
     >
-      <label>
-        {t('playerNames')}
-        <textarea value={names} onChange={(e) => setNames(e.target.value)} rows={4} />
-      </label>
+      <fieldset className="new-game__players">
+        <legend>{t('players')}</legend>
+        {names.map((name, i) => (
+          <div className="new-game__player-row" key={i}>
+            <input
+              aria-label={`${t('player')} ${i + 1}`}
+              value={name}
+              onChange={(e) => updateName(i, e.target.value)}
+            />
+            <button
+              type="button"
+              className="new-game__remove"
+              aria-label={`${t('remove')} ${i + 1}`}
+              onClick={() => removePlayer(i)}
+              disabled={names.length <= 1}
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        <button type="button" className="new-game__add" onClick={addPlayer}>
+          + {t('addPlayer')}
+        </button>
+      </fieldset>
+
       <label>
         {t('startingBalance')}
         <input

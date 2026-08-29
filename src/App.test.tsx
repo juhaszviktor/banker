@@ -20,7 +20,8 @@ test('renders the app title', () => {
 
 test('starting a new game shows the players', async () => {
   renderApp()
-  await userEvent.type(screen.getByLabelText(/Player names/), 'Alice\nBob')
+  await userEvent.type(screen.getByLabelText('Player 1'), 'Alice')
+  await userEvent.type(screen.getByLabelText('Player 2'), 'Bob')
   await userEvent.click(screen.getByRole('button', { name: 'Start' }))
   expect(screen.getByText('Alice')).toBeInTheDocument()
   expect(screen.getByText('Bob')).toBeInTheDocument()
