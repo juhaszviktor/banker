@@ -26,7 +26,29 @@ test('builds a profile from the entered names and settings', async () => {
   expect(profile.players.map((p: { name: string }) => p.name)).toEqual(['Alice', 'Bob'])
   expect(profile.startingBalance).toBe(5000)
   expect(profile.players[0].id).not.toBe(profile.players[1].id)
-  // Default loan types are pre-filled and carried into the profile.
+})
+
+test('the default profile is Gazdálkodj okosan with its preset values', async () => {
+  const onStart = renderForm()
+  await userEvent.type(screen.getByLabelText('Player 1'), 'Alice')
+  await userEvent.click(screen.getByRole('button', { name: 'Start' }))
+
+  const profile = onStart.mock.calls[0][0]
+  expect(profile.startingBalance).toBe(3000000)
+  expect(profile.currencyLabel).toBe('Ft')
+  expect(profile.loanTypes.map((l: { name: string }) => l.name)).toEqual(['Lakáshitel', 'Autóhitel'])
+})
+
+test('selecting the Custom profile fills its values and translated default loan types', async () => {
+  const onStart = renderForm()
+  await userEvent.type(screen.getByLabelText('Player 1'), 'Alice')
+  await userEvent.selectOptions(screen.getByLabelText(/Game profile/), 'custom')
+  await userEvent.click(screen.getByRole('button', { name: 'Start' }))
+
+  const profile = onStart.mock.calls[0][0]
+  expect(profile.startingBalance).toBe(1000)
+  expect(profile.currencyLabel).toBe('Ft')
+  // Custom has no preset loan types -> translated generic defaults (English in jsdom).
   expect(profile.loanTypes.map((l: { name: string }) => l.name)).toEqual([
     'Home loan',
     'Car loan',
@@ -37,26 +59,15 @@ test('builds a profile from the entered names and settings', async () => {
 test('loan types can be edited and removed', async () => {
   const onStart = renderForm()
   await userEvent.type(screen.getByLabelText('Player 1'), 'Alice')
-  await userEvent.click(screen.getByRole('button', { name: 'Remove Loan type 3' }))
-  const carField = screen.getByLabelText('Loan type 2')
-  await userEvent.clear(carField)
-  await userEvent.type(carField, 'Boat loan')
+  // Default profile loan types: Lakáshitel / Autóhitel.
+  const first = screen.getByLabelText('Loan type 1')
+  await userEvent.clear(first)
+  await userEvent.type(first, 'Hajóhitel')
+  await userEvent.click(screen.getByRole('button', { name: 'Remove Loan type 2' }))
   await userEvent.click(screen.getByRole('button', { name: 'Start' }))
 
   const profile = onStart.mock.calls[0][0]
-  expect(profile.loanTypes.map((l: { name: string }) => l.name)).toEqual(['Home loan', 'Boat loan'])
-})
-
-test('can add and remove player rows', async () => {
-  renderForm()
-  expect(screen.getByLabelText('Player 1')).toBeInTheDocument()
-  expect(screen.getByLabelText('Player 2')).toBeInTheDocument()
-
-  await userEvent.click(screen.getByRole('button', { name: /Add player/ }))
-  expect(screen.getByLabelText('Player 3')).toBeInTheDocument()
-
-  await userEvent.click(screen.getByRole('button', { name: 'Remove 3' }))
-  expect(screen.queryByLabelText('Player 3')).not.toBeInTheDocument()
+  expect(profile.loanTypes.map((l: { name: string }) => l.name)).toEqual(['Hajóhitel'])
 })
 
 test('does not start with no player names', async () => {

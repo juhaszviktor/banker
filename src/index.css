@@ -216,6 +216,7 @@ body {
 
 .new-game input,
 .new-game textarea,
+.new-game select,
 .action-sheet input,
 .action-sheet select {
   font: inherit;

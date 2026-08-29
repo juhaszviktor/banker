@@ -125,10 +125,13 @@ interface GameProfile {
 }
 ```
 
-The `GameProfile` describes the game setup. **Loan types** start with pre-filled
-defaults (Home loan, Car loan, Personal loan) and are freely editable/extendable
-in the new-game form — this is also the extension point for supporting other
-games later.
+The `GameProfile` describes the game setup. The new-game form starts with a
+**game-profile (preset) selector**: each predefined profile sets the **starting
+balance, currency, and loan types**. Selecting a profile only pre-fills the
+fields — everything stays editable. Initial profiles: **"Gazdálkodj okosan!"**
+(Ft, game-specific loan types) and **"Custom"** (generic, with translated
+default loan types). The list is extensible — this is the extension point for
+supporting other games later. *(User-saved profiles can come later.)*
 
 ## 5. Persistence (Repository)
 

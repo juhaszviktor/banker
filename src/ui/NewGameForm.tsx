@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { GameProfile } from '../domain/types'
 import { newId } from '../domain/events'
+import { GAME_PRESETS, type GamePreset } from '../app/presets'
 import { useT } from '../i18n/LanguageProvider'
 
 interface Props {
@@ -9,22 +10,35 @@ interface Props {
 
 export function NewGameForm({ onStart }: Props) {
   const t = useT()
+
+  // Loan types for a preset, falling back to the translated generic defaults.
+  const presetLoanTypes = (preset: GamePreset): string[] =>
+    preset.loanTypes ?? [t('defaultLoanHome'), t('defaultLoanCar'), t('defaultLoanPersonal')]
+  const presetName = (preset: GamePreset): string =>
+    preset.nameKey ? t(preset.nameKey) : (preset.name ?? preset.id)
+
+  const [presetId, setPresetId] = useState(GAME_PRESETS[0].id)
   // Start with two empty rows; the banker adds/removes rows as needed.
   const [names, setNames] = useState<string[]>(['', ''])
-  // Pre-fill editable default loan types (predefined + user-modifiable).
-  const [loanTypes, setLoanTypes] = useState<string[]>(() => [
-    t('defaultLoanHome'),
-    t('defaultLoanCar'),
-    t('defaultLoanPersonal'),
-  ])
-  const [startingBalance, setStartingBalance] = useState('1000')
-  const [currency, setCurrency] = useState('Ft')
+  const [loanTypes, setLoanTypes] = useState<string[]>(() => presetLoanTypes(GAME_PRESETS[0]))
+  const [startingBalance, setStartingBalance] = useState(() => String(GAME_PRESETS[0].startingBalance))
+  const [currency, setCurrency] = useState(() => GAME_PRESETS[0].currencyLabel)
 
   const trimmedNames = names.map((n) => n.trim()).filter((n) => n.length > 0)
   const trimmedLoanTypes = loanTypes.map((n) => n.trim()).filter((n) => n.length > 0)
   const balanceValue = Number(startingBalance)
   const canStart =
     trimmedNames.length > 0 && trimmedLoanTypes.length > 0 && Number.isFinite(balanceValue)
+
+  // Selecting a preset pre-fills the editable fields; the banker can still tweak.
+  function applyPreset(id: string) {
+    setPresetId(id)
+    const preset = GAME_PRESETS.find((p) => p.id === id)
+    if (!preset) return
+    setStartingBalance(String(preset.startingBalance))
+    setCurrency(preset.currencyLabel)
+    setLoanTypes(presetLoanTypes(preset))
+  }
 
   function updateName(index: number, value: string) {
     setNames((prev) => prev.map((n, i) => (i === index ? value : n)))
@@ -65,6 +79,17 @@ export function NewGameForm({ onStart }: Props) {
         submit()
       }}
     >
+      <label className="new-game__preset">
+        {t('gameProfile')}
+        <select value={presetId} onChange={(e) => applyPreset(e.target.value)}>
+          {GAME_PRESETS.map((p) => (
+            <option key={p.id} value={p.id}>
+              {presetName(p)}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <fieldset className="new-game__players">
         <legend>{t('players')}</legend>
         {names.map((name, i) => (

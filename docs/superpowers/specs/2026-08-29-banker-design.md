@@ -126,10 +126,14 @@ interface GameProfile {
 }
 ```
 
-A `GameProfile` a játék setupját írja le. A **hiteltípusok** előre kitöltött
-alapértékekkel indulnak (Lakáshitel, Autóhitel, Személyi hitel), és az új játék
-űrlapon szabadon szerkeszthetők/bővíthetők — ez egyben a bővítési pont a későbbi
-„más játékok" támogatásához.
+A `GameProfile` a játék setupját írja le. Az új játék űrlap tetején egy
+**játékprofil-választó** (preset) van: minden előre definiált profil beállítja a
+**kezdő egyenleget, a pénznemet és a hiteltípusokat**. A profil kiválasztása csak
+kitölti a mezőket — utána minden szabadon szerkeszthető. Kezdeti profilok:
+**„Gazdálkodj okosan!"** (Ft, játékspecifikus hiteltípusok) és **„Egyéni"**
+(általános, fordított alap-hiteltípusokkal). A profillista bővíthető — ez a
+bővítési pont a későbbi „más játékok" támogatásához. *(A felhasználó által mentett
+saját profilok később jöhetnek.)*
 
 ## 5. Tárolás (Repository)
 
