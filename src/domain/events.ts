@@ -1,8 +1,15 @@
 import type { AccountId, LoanChange, Transaction } from './types'
 
-// crypto.randomUUID is available in Node 18+ and modern browsers.
+// Prefer crypto.randomUUID, but fall back when it is unavailable. It only
+// exists in secure contexts (HTTPS or localhost), so a phone hitting a LAN
+// http:// origin would otherwise crash here. IDs only need to be unique within
+// a game log, not cryptographically strong.
 export function newId(): string {
-  return crypto.randomUUID()
+  const c = globalThis.crypto
+  if (c && typeof c.randomUUID === 'function') {
+    return c.randomUUID()
+  }
+  return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
 export function nowIso(): string {

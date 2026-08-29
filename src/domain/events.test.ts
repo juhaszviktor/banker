@@ -1,5 +1,20 @@
-import { createLoanChange, createTransaction } from './events'
+import { createLoanChange, createTransaction, newId } from './events'
 import { BANK } from './types'
+
+test('newId falls back when crypto.randomUUID is unavailable (non-secure context)', () => {
+  const original = globalThis.crypto
+  // Simulate a non-secure context where crypto.randomUUID is missing.
+  Object.defineProperty(globalThis, 'crypto', { value: {}, configurable: true })
+  try {
+    const a = newId()
+    const b = newId()
+    expect(typeof a).toBe('string')
+    expect(a.length).toBeGreaterThan(0)
+    expect(a).not.toBe(b)
+  } finally {
+    Object.defineProperty(globalThis, 'crypto', { value: original, configurable: true })
+  }
+})
 
 test('createTransaction builds a transaction event with id, op and timestamp', () => {
   const tx = createTransaction({ op: 'op1', from: BANK, to: 'p1', amount: 500, note: 'salary' })
