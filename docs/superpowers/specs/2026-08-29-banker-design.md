@@ -87,6 +87,7 @@ interface LoanChange {
   kind: 'loanChange'
   id: string
   player: AccountId
+  loanType: string             // a profile egy LoanType-jának azonosítója
   delta: number                // + = hitelfelvétel (tartozás nő), - = törlesztés
   at: string
 }
@@ -97,9 +98,13 @@ type BankEvent = Transaction | LoanChange
 **Származtatott állapot (reducer, tiszta függvény):**
 - Egy játékos **egyenlege** = kezdő egyenleg + rá vonatkozó tranzakciók
   (bejövő `to` összegek mínusz kimenő `from` összegek).
-- Egy játékos **tartozása** = a rá vonatkozó `LoanChange`-ek `delta`-inak összege.
-- A **hitelfelvétel** két hatással jár: `LoanChange {delta: +X}` **és** egy
-  `Transaction {from: 'BANK', to: player, amount: X}`. A törlesztés a fordítottja.
+- Egy játékos **hiteltípusonkénti tartozása** = az adott típusra vonatkozó
+  `LoanChange`-ek `delta`-inak összege. A **teljes tartozás** ezek összege.
+- A **hitelfelvétel** két hatással jár: `LoanChange {loanType, delta: +X}` **és**
+  egy `Transaction {from: 'BANK', to: player, amount: X}`. A törlesztés a fordítottja.
+- **Szabály:** egy játékosnak egy adott hiteltípusból egyszerre legfeljebb egy
+  aktív hitele lehet — új felvétel csak akkor, ha az adott típus tartozása 0
+  (a UI a felvételt letiltja, ha van aktív hitel az adott típusból).
 
 **Game state (perzisztált):**
 
@@ -110,16 +115,23 @@ interface GameState {
   events: BankEvent[]
 }
 
+interface LoanType {
+  id: string
+  name: string                 // pl. "Lakáshitel", "Autóhitel"
+}
+
 interface GameProfile {
   players: { id: AccountId; name: string }[]
+  loanTypes: LoanType[]        // előre definiált + a felhasználó által szerkeszthető
   startingBalance: number
   currencyLabel: string        // pl. "Ft"
 }
 ```
 
-A `GameProfile` most minimál (setup-leírás). Ez a bővítési pont a későbbi „más
-játékok" támogatásához (előre definiált + felhasználó által módosítható
-profilok), de most nem terheljük további mezőkkel.
+A `GameProfile` a játék setupját írja le. A **hiteltípusok** előre kitöltött
+alapértékekkel indulnak (Lakáshitel, Autóhitel, Személyi hitel), és az új játék
+űrlapon szabadon szerkeszthetők/bővíthetők — ez egyben a bővítési pont a későbbi
+„más játékok" támogatásához.
 
 ## 5. Tárolás (Repository)
 
@@ -154,7 +166,7 @@ Egy oldal, mobile-first, CSS Grid/Flexbox, nagy érintőfelületek.
 |------|-----------|-------------|
 | **Jóváírás / Terhelés** | +/- egy játékosnak a bankkal (fizetés, körbeérés, bírság, kamat — mind ez) | `Transaction` (BANK↔játékos) |
 | **Utalás** | egyik játékos → másik játékos | `Transaction` (játékos↔játékos) |
-| **Hitel** | felvétel / törlesztés + tartozás kijelzés | `LoanChange` + `Transaction` |
+| **Hitel** | hiteltípus választása, felvétel / törlesztés; típusonként max. egy aktív hitel; a lapkán típusonkénti bontás | `LoanChange` + `Transaction` |
 
 **Komponensek:** `PlayerCard`, `ActionSheet` (a 3 művelet űrlapjai),
 `NewGameForm`, `HistoryView`, `AppHeader` (új játék / összegzés).

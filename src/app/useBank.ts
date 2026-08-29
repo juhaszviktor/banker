@@ -14,8 +14,8 @@ export interface Bank {
   credit(player: AccountId, amount: number, note?: string): void
   debit(player: AccountId, amount: number, note?: string): void
   transfer(from: AccountId, to: AccountId, amount: number, note?: string): void
-  takeLoan(player: AccountId, amount: number): void
-  repayLoan(player: AccountId, amount: number): void
+  takeLoan(player: AccountId, loanType: string, amount: number): void
+  repayLoan(player: AccountId, loanType: string, amount: number): void
   reset(): void
 }
 
@@ -66,18 +66,18 @@ export function useBank(repo: BankRepository = defaultRepo): Bank {
   )
 
   const takeLoan = useCallback(
-    (player: AccountId, amount: number) =>
+    (player: AccountId, loanType: string, amount: number) =>
       append(
-        createLoanChange({ player, delta: amount }),
+        createLoanChange({ player, loanType, delta: amount }),
         createTransaction({ from: BANK, to: player, amount }),
       ),
     [append],
   )
 
   const repayLoan = useCallback(
-    (player: AccountId, amount: number) =>
+    (player: AccountId, loanType: string, amount: number) =>
       append(
-        createLoanChange({ player, delta: -amount }),
+        createLoanChange({ player, loanType, delta: -amount }),
         createTransaction({ from: player, to: BANK, amount }),
       ),
     [append],

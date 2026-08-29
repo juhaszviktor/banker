@@ -25,6 +25,13 @@ export const en = {
   transferTo: 'Transfer to',
   note: 'Note',
   close: 'Close',
+  loanType: 'Loan type',
+  loanTypes: 'Loan types',
+  addLoanType: 'Add loan type',
+  loans: 'Loans',
+  defaultLoanHome: 'Home loan',
+  defaultLoanCar: 'Car loan',
+  defaultLoanPersonal: 'Personal loan',
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -54,6 +61,13 @@ export const hu: Record<TranslationKey, string> = {
   transferTo: 'Utalás ide',
   note: 'Megjegyzés',
   close: 'Bezárás',
+  loanType: 'Hiteltípus',
+  loanTypes: 'Hiteltípusok',
+  addLoanType: 'Hiteltípus hozzáadása',
+  loans: 'Hitelek',
+  defaultLoanHome: 'Lakáshitel',
+  defaultLoanCar: 'Autóhitel',
+  defaultLoanPersonal: 'Személyi hitel',
 }
 
 export const dictionaries: Record<Lang, Record<TranslationKey, string>> = { en, hu }

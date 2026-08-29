@@ -26,6 +26,25 @@ test('builds a profile from the entered names and settings', async () => {
   expect(profile.players.map((p: { name: string }) => p.name)).toEqual(['Alice', 'Bob'])
   expect(profile.startingBalance).toBe(5000)
   expect(profile.players[0].id).not.toBe(profile.players[1].id)
+  // Default loan types are pre-filled and carried into the profile.
+  expect(profile.loanTypes.map((l: { name: string }) => l.name)).toEqual([
+    'Home loan',
+    'Car loan',
+    'Personal loan',
+  ])
+})
+
+test('loan types can be edited and removed', async () => {
+  const onStart = renderForm()
+  await userEvent.type(screen.getByLabelText('Player 1'), 'Alice')
+  await userEvent.click(screen.getByRole('button', { name: 'Remove Loan type 3' }))
+  const carField = screen.getByLabelText('Loan type 2')
+  await userEvent.clear(carField)
+  await userEvent.type(carField, 'Boat loan')
+  await userEvent.click(screen.getByRole('button', { name: 'Start' }))
+
+  const profile = onStart.mock.calls[0][0]
+  expect(profile.loanTypes.map((l: { name: string }) => l.name)).toEqual(['Home loan', 'Boat loan'])
 })
 
 test('can add and remove player rows', async () => {

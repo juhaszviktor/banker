@@ -26,11 +26,16 @@ export function createTransaction(input: {
   }
 }
 
-export function createLoanChange(input: { player: AccountId; delta: number }): LoanChange {
+export function createLoanChange(input: {
+  player: AccountId
+  loanType: string
+  delta: number
+}): LoanChange {
   return {
     kind: 'loanChange',
     id: newId(),
     player: input.player,
+    loanType: input.loanType,
     delta: input.delta,
     at: nowIso(),
   }

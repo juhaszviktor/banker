@@ -55,6 +55,7 @@ export function App() {
               <ActionSheet
                 player={selected}
                 players={bank.derived.players}
+                currencyLabel={bank.state.profile.currencyLabel}
                 bank={bank}
                 onClose={() => setSelectedId(null)}
               />

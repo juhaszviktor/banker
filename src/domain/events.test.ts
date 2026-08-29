@@ -19,10 +19,11 @@ test('createTransaction gives unique ids', () => {
   expect(a.id).not.toBe(b.id)
 })
 
-test('createLoanChange builds a loan-change event', () => {
-  const lc = createLoanChange({ player: 'p1', delta: 2000 })
+test('createLoanChange builds a loan-change event with a loan type', () => {
+  const lc = createLoanChange({ player: 'p1', loanType: 'home', delta: 2000 })
   expect(lc.kind).toBe('loanChange')
   expect(lc.player).toBe('p1')
+  expect(lc.loanType).toBe('home')
   expect(lc.delta).toBe(2000)
   expect(typeof lc.id).toBe('string')
 })

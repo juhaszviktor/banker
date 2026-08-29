@@ -19,7 +19,12 @@ function fakeStorage(): Storage {
 
 const sample: GameState = {
   schemaVersion: SCHEMA_VERSION,
-  profile: { players: [{ id: 'p1', name: 'Alice' }], startingBalance: 1000, currencyLabel: 'Ft' },
+  profile: {
+    players: [{ id: 'p1', name: 'Alice' }],
+    loanTypes: [{ id: 'home', name: 'Home loan' }],
+    startingBalance: 1000,
+    currencyLabel: 'Ft',
+  },
   events: [],
 }
 

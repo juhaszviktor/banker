@@ -18,6 +18,7 @@ export interface LoanChange {
   kind: 'loanChange'
   id: string
   player: AccountId
+  loanType: string // references a LoanType id from the profile
   delta: number // + = take loan (debt grows), - = repay
   at: string
 }
@@ -29,8 +30,16 @@ export interface Player {
   name: string
 }
 
+// A kind of loan defined in the profile (e.g. home loan, car loan). A player
+// can hold at most one active loan per type at a time.
+export interface LoanType {
+  id: string
+  name: string
+}
+
 export interface GameProfile {
   players: Player[]
+  loanTypes: LoanType[]
   startingBalance: number
   currencyLabel: string
 }

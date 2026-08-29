@@ -86,6 +86,7 @@ interface LoanChange {
   kind: 'loanChange'
   id: string
   player: AccountId
+  loanType: string             // references a LoanType id from the profile
   delta: number                // + = take loan (debt grows), - = repay
   at: string
 }
@@ -96,9 +97,13 @@ type BankEvent = Transaction | LoanChange
 **Derived state (reducer, pure function):**
 - A player's **balance** = starting balance + their transactions (incoming `to`
   amounts minus outgoing `from` amounts).
-- A player's **debt** = the sum of `delta`s of their `LoanChange`s.
-- **Taking a loan** has two effects: a `LoanChange {delta: +X}` **and** a
-  `Transaction {from: 'BANK', to: player, amount: X}`. Repayment is the reverse.
+- A player's **per-loan-type debt** = the sum of `delta`s of their `LoanChange`s
+  for that type. The **total debt** is the sum across types.
+- **Taking a loan** has two effects: a `LoanChange {loanType, delta: +X}` **and**
+  a `Transaction {from: 'BANK', to: player, amount: X}`. Repayment is the reverse.
+- **Rule:** a player can hold at most one active loan per loan type at a time —
+  taking is only allowed when that type's debt is 0 (the UI disables taking when
+  an active loan of that type exists).
 
 **Game state (persisted):**
 
@@ -109,16 +114,23 @@ interface GameState {
   events: BankEvent[]
 }
 
+interface LoanType {
+  id: string
+  name: string                 // e.g. "Home loan", "Car loan"
+}
+
 interface GameProfile {
   players: { id: AccountId; name: string }[]
+  loanTypes: LoanType[]        // predefined + user-editable
   startingBalance: number
   currencyLabel: string        // e.g. "Ft"
 }
 ```
 
-The `GameProfile` is minimal for now (setup description). This is the extension
-point for supporting other games later (predefined + user-editable profiles),
-but we do not burden it with more fields now.
+The `GameProfile` describes the game setup. **Loan types** start with pre-filled
+defaults (Home loan, Car loan, Personal loan) and are freely editable/extendable
+in the new-game form — this is also the extension point for supporting other
+games later.
 
 ## 5. Persistence (Repository)
 
@@ -152,7 +164,7 @@ A single page, mobile-first, CSS Grid/Flexbox, large touch targets.
 |--------|--------------|----------|
 | **Credit / Debit** | +/- for a player against the bank (salary, passing go, fines, interest — all of these) | `Transaction` (BANK↔player) |
 | **Transfer** | one player → another player | `Transaction` (player↔player) |
-| **Loan** | take / repay + debt display | `LoanChange` + `Transaction` |
+| **Loan** | pick a loan type, take / repay; at most one active loan per type; per-type breakdown in the sheet | `LoanChange` + `Transaction` |
 
 **Components:** `PlayerCard`, `ActionSheet` (forms for the 3 operations),
 `NewGameForm`, `HistoryView`, `AppHeader` (new game / summary).

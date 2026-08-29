@@ -22,6 +22,10 @@ const profile: GameProfile = {
     { id: 'p1', name: 'Alice' },
     { id: 'p2', name: 'Bob' },
   ],
+  loanTypes: [
+    { id: 'home', name: 'Home loan' },
+    { id: 'car', name: 'Car loan' },
+  ],
   startingBalance: 1000,
   currencyLabel: 'Ft',
 }
@@ -52,23 +56,25 @@ test('transfer moves money between players', () => {
   expect(byId.p2).toBe(1300)
 })
 
-test('takeLoan credits the player and grows their debt', () => {
+test('takeLoan credits the player and grows the debt for that loan type', () => {
   const { result } = renderHook(() => useBank(fakeRepo()))
   act(() => result.current.newGame(profile))
-  act(() => result.current.takeLoan('p1', 2000))
+  act(() => result.current.takeLoan('p1', 'home', 2000))
   const p1 = result.current.derived!.players.find((p) => p.id === 'p1')!
   expect(p1.balance).toBe(3000)
   expect(p1.debt).toBe(2000)
+  expect(p1.loans.find((l) => l.typeId === 'home')!.amount).toBe(2000)
 })
 
-test('repayLoan debits the player and shrinks their debt', () => {
+test('repayLoan debits the player and shrinks the debt for that loan type', () => {
   const { result } = renderHook(() => useBank(fakeRepo()))
   act(() => result.current.newGame(profile))
-  act(() => result.current.takeLoan('p1', 2000))
-  act(() => result.current.repayLoan('p1', 500))
+  act(() => result.current.takeLoan('p1', 'home', 2000))
+  act(() => result.current.repayLoan('p1', 'home', 500))
   const p1 = result.current.derived!.players.find((p) => p.id === 'p1')!
   expect(p1.balance).toBe(2500)
   expect(p1.debt).toBe(1500)
+  expect(p1.loans.find((l) => l.typeId === 'home')!.amount).toBe(1500)
 })
 
 test('state is loaded from the repository on mount', () => {
