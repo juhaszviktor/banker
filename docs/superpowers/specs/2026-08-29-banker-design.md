@@ -27,6 +27,7 @@ használható legyen (bővíthető *game profile* koncepció).
 - Számlák (egyenleg), hitelek (tartozás), teljes tranzakciótörténet.
 - Manuális műveletek (a bankár indít mindent; nincs automatikus kör-/kamatkövetés).
 - Reszponzív UI: telefon, tablet, monitor.
+- Választható nyelv (i18n), kezdetben **angol** és **magyar**.
 
 **Kifejezetten NEM az első körben (de az architektúra készüljön fel rá):**
 - Backend, több eszköz, multiuser szinkron.
@@ -156,6 +157,22 @@ Egy oldal, mobile-first, CSS Grid/Flexbox, nagy érintőfelületek.
 **Komponensek:** `PlayerCard`, `ActionSheet` (a 3 művelet űrlapjai),
 `NewGameForm`, `HistoryView`, `AppHeader` (új játék / összegzés).
 
+## 6a. Nyelvválasztás (i18n)
+
+- **Támogatott nyelvek kezdetben:** angol (`en`) és magyar (`hu`). A struktúra
+  úgy készül, hogy további nyelv egy új szótár hozzáadásával bővíthető.
+- **Megoldás (könnyűsúlyú, külső könyvtár nélkül):** a UI-szövegek nyelvenként
+  egy egyszerű szótárban (kulcs → fordított szöveg). Egy `LanguageProvider`
+  kontextus és egy `useT()` hook adja a fordítást és az aktuális nyelvet a
+  komponenseknek. Később lecserélhető teljes i18n-könyvtárra, ha szükség lesz rá.
+- **Tárolás és alapérték:** a választott nyelv **eszköz-szintű beállítás**, külön
+  localStorage-kulcs alatt (`banker:lang`), nem a `GameState` része. Bármikor
+  váltható (nyelvválasztó a fejlécben). Első indításkor a böngésző nyelvéből
+  tippel: magyar → `hu`, egyébként `en`.
+- **Hatókör:** csak a UI-szövegek fordítandók. A felhasználó által megadott
+  adatok (játékosnevek, jegyzetek) változatlanok maradnak. A pénznem-felirat a
+  `GameProfile.currencyLabel`-ből jön, nem az i18n-ből.
+
 ## 7. Hibakezelés
 
 - **Érvénytelen összeg:** nem-pozitív vagy nem-szám összeg nem rögzíthető (gomb
@@ -181,16 +198,20 @@ Egy oldal, mobile-first, CSS Grid/Flexbox, nagy érintőfelületek.
 
 1. **0. lépés:** projekt-váz (Vite + React + TS) + játékosok/egyenlegek listája
    statikus adatból — azonnal megnézhető UI.
-2. Új játék indítása (nevek, kezdő egyenleg) + localStorage mentés/betöltés.
-3. Jóváírás/Terhelés művelet.
-4. Utalás.
-5. Hitel (felvétel/törlesztés + tartozás kijelzés).
-6. Tranzakciótörténet nézet.
-7. *(opcionális)* PWA telepíthetőség; *(később)* undo, export/import, backend.
+2. Nyelvváltó (en/hu) + i18n-alap (`LanguageProvider`, `useT()`) — a 0. lépés
+   szövegei már fordíthatók.
+3. Új játék indítása (nevek, kezdő egyenleg) + localStorage mentés/betöltés.
+4. Jóváírás/Terhelés művelet.
+5. Utalás.
+6. Hitel (felvétel/törlesztés + tartozás kijelzés).
+7. Tranzakciótörténet nézet.
+8. *(opcionális)* PWA telepíthetőség; *(később)* undo, export/import, backend.
 
 ## 10. Technológiai stack
 
 - **React + TypeScript + Vite**
 - **Vitest + React Testing Library** teszteléshez
+- **i18n:** saját könnyűsúlyú megoldás (szótár + `LanguageProvider` + `useT()`),
+  külső könyvtár nélkül; en + hu.
 - Stílus: CSS (Grid/Flexbox), mobile-first; könyvtárválasztás az implementációs
   tervben pontosítható (pl. sima CSS modul vagy könnyű UI-kit — de nem kötelező).
