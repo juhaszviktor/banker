@@ -35,7 +35,6 @@ használható legyen (bővíthető *game profile* koncepció).
 - Backend, több eszköz, multiuser szinkron.
 - Több elmentett játék; export/import fájlba.
 - Automatikus kamat- és körkövetés.
-- Visszavonás (undo) — helyet hagyunk neki, de nem építjük meg most.
 - PWA/offline telepítés — opcionális, a legvégére hagyható.
 
 ## 3. Architektúra és rétegek
@@ -196,8 +195,10 @@ Egy oldal, mobile-first, CSS Grid/Flexbox, nagy érintőfelületek.
 - **Sérült/hiányzó mentés:** olvashatatlan JSON vagy rossz `schemaVersion` esetén
   az app nem omlik össze — felajánlja az „Új játék" indítását fehér képernyő helyett.
 - **Utalás önmagának / üres játékoslista:** egyszerű, egyértelmű tiltás.
-- **Visszavonás (később):** append-only naplónál egy „utolsó művelet
-  visszavonása" ellentétes eseménnyel könnyen hozzáadható; helyet hagyunk rá.
+- **Visszavonás (undo):** minden felhasználói művelet eseményei közös `op`
+  azonosítót kapnak; az undo eltávolítja a legutolsó `op`-hoz tartozó
+  eseményeket (1 vagy 2 db), és a reducer újraszámol. Ismételhető (a legutolsó
+  művelettől visszafelé), a naplóval együtt perzisztálódik.
 
 ## 8. Tesztelés
 

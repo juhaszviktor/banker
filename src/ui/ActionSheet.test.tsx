@@ -33,6 +33,7 @@ function makeBank(): Bank {
     transfer: vi.fn(),
     takeLoan: vi.fn(),
     repayLoan: vi.fn(),
+    undo: vi.fn(),
     reset: vi.fn(),
   }
 }

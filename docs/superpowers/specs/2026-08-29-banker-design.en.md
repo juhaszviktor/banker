@@ -34,7 +34,6 @@ designed to be usable for other games later (extensible *game profile* concept).
 - Backend, multiple devices, multi-user sync.
 - Multiple saved games; export/import to file.
 - Automatic interest and round tracking.
-- Undo — we leave room for it, but do not build it now.
 - PWA/offline install — optional, can be left to the very end.
 
 ## 3. Architecture and layers
@@ -194,8 +193,10 @@ A single page, mobile-first, CSS Grid/Flexbox, large touch targets.
 - **Corrupt/missing save:** on unreadable JSON or wrong `schemaVersion` the app
   does not crash — it offers to start a "New game" instead of a white screen.
 - **Transfer to self / empty player list:** simple, clear prevention.
-- **Undo (later):** with an append-only log, an "undo last operation" via an
-  inverse event is easy to add; we leave room for it.
+- **Undo:** every user operation stamps its events with a shared `op` id; undo
+  removes the events of the most recent `op` (1 or 2) and the reducer
+  recomputes. Repeatable (from the most recent operation backwards) and
+  persisted with the log.
 
 ## 8. Testing
 

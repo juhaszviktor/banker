@@ -1,9 +1,10 @@
 import { createLoanChange, createTransaction } from './events'
 import { BANK } from './types'
 
-test('createTransaction builds a transaction event with id and timestamp', () => {
-  const tx = createTransaction({ from: BANK, to: 'p1', amount: 500, note: 'salary' })
+test('createTransaction builds a transaction event with id, op and timestamp', () => {
+  const tx = createTransaction({ op: 'op1', from: BANK, to: 'p1', amount: 500, note: 'salary' })
   expect(tx.kind).toBe('transaction')
+  expect(tx.op).toBe('op1')
   expect(tx.from).toBe(BANK)
   expect(tx.to).toBe('p1')
   expect(tx.amount).toBe(500)
@@ -14,14 +15,15 @@ test('createTransaction builds a transaction event with id and timestamp', () =>
 })
 
 test('createTransaction gives unique ids', () => {
-  const a = createTransaction({ from: BANK, to: 'p1', amount: 1 })
-  const b = createTransaction({ from: BANK, to: 'p1', amount: 1 })
+  const a = createTransaction({ op: 'op1', from: BANK, to: 'p1', amount: 1 })
+  const b = createTransaction({ op: 'op2', from: BANK, to: 'p1', amount: 1 })
   expect(a.id).not.toBe(b.id)
 })
 
-test('createLoanChange builds a loan-change event with a loan type', () => {
-  const lc = createLoanChange({ player: 'p1', loanType: 'home', delta: 2000 })
+test('createLoanChange builds a loan-change event with a loan type and op', () => {
+  const lc = createLoanChange({ op: 'op1', player: 'p1', loanType: 'home', delta: 2000 })
   expect(lc.kind).toBe('loanChange')
+  expect(lc.op).toBe('op1')
   expect(lc.player).toBe('p1')
   expect(lc.loanType).toBe('home')
   expect(lc.delta).toBe(2000)

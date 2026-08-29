@@ -10,6 +10,7 @@ export function nowIso(): string {
 }
 
 export function createTransaction(input: {
+  op: string
   from: AccountId
   to: AccountId
   amount: number
@@ -18,6 +19,7 @@ export function createTransaction(input: {
   return {
     kind: 'transaction',
     id: newId(),
+    op: input.op,
     from: input.from,
     to: input.to,
     amount: input.amount,
@@ -27,6 +29,7 @@ export function createTransaction(input: {
 }
 
 export function createLoanChange(input: {
+  op: string
   player: AccountId
   loanType: string
   delta: number
@@ -34,6 +37,7 @@ export function createLoanChange(input: {
   return {
     kind: 'loanChange',
     id: newId(),
+    op: input.op,
     player: input.player,
     loanType: input.loanType,
     delta: input.delta,

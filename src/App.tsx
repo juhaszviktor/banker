@@ -20,9 +20,18 @@ export function App() {
         <div className="app-header__actions">
           <LanguageSwitcher />
           {bank.state && (
-            <button type="button" onClick={() => bank.reset()}>
-              {t('newGame')}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => bank.undo()}
+                disabled={bank.state.events.length === 0}
+              >
+                {t('undo')}
+              </button>
+              <button type="button" onClick={() => bank.reset()}>
+                {t('newGame')}
+              </button>
+            </>
           )}
         </div>
       </header>

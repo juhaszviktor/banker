@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { BANK, SCHEMA_VERSION, type AccountId, type BankEvent, type GameProfile, type GameState } from '../domain/types'
 import { deriveState, type DerivedState } from '../domain/reducer'
-import { createLoanChange, createTransaction } from '../domain/events'
+import { createLoanChange, createTransaction, newId } from '../domain/events'
 import type { BankRepository } from '../persistence/repository'
 import { LocalStorageRepository } from '../persistence/localStorageRepository'
 
@@ -16,6 +16,7 @@ export interface Bank {
   transfer(from: AccountId, to: AccountId, amount: number, note?: string): void
   takeLoan(player: AccountId, loanType: string, amount: number): void
   repayLoan(player: AccountId, loanType: string, amount: number): void
+  undo(): void
   reset(): void
 }
 
@@ -49,39 +50,51 @@ export function useBank(repo: BankRepository = defaultRepo): Bank {
 
   const credit = useCallback(
     (player: AccountId, amount: number, note?: string) =>
-      append(createTransaction({ from: BANK, to: player, amount, note })),
+      append(createTransaction({ op: newId(), from: BANK, to: player, amount, note })),
     [append],
   )
 
   const debit = useCallback(
     (player: AccountId, amount: number, note?: string) =>
-      append(createTransaction({ from: player, to: BANK, amount, note })),
+      append(createTransaction({ op: newId(), from: player, to: BANK, amount, note })),
     [append],
   )
 
   const transfer = useCallback(
     (from: AccountId, to: AccountId, amount: number, note?: string) =>
-      append(createTransaction({ from, to, amount, note })),
+      append(createTransaction({ op: newId(), from, to, amount, note })),
     [append],
   )
 
   const takeLoan = useCallback(
-    (player: AccountId, loanType: string, amount: number) =>
+    (player: AccountId, loanType: string, amount: number) => {
+      // Both events share one op id so undo removes the whole operation.
+      const op = newId()
       append(
-        createLoanChange({ player, loanType, delta: amount }),
-        createTransaction({ from: BANK, to: player, amount }),
-      ),
+        createLoanChange({ op, player, loanType, delta: amount }),
+        createTransaction({ op, from: BANK, to: player, amount }),
+      )
+    },
     [append],
   )
 
   const repayLoan = useCallback(
-    (player: AccountId, loanType: string, amount: number) =>
+    (player: AccountId, loanType: string, amount: number) => {
+      const op = newId()
       append(
-        createLoanChange({ player, loanType, delta: -amount }),
-        createTransaction({ from: player, to: BANK, amount }),
-      ),
+        createLoanChange({ op, player, loanType, delta: -amount }),
+        createTransaction({ op, from: player, to: BANK, amount }),
+      )
+    },
     [append],
   )
+
+  const undo = useCallback(() => {
+    if (!state || state.events.length === 0) return
+    // Drop every event belonging to the most recent operation.
+    const lastOp = state.events[state.events.length - 1].op
+    commit({ ...state, events: state.events.filter((e) => e.op !== lastOp) })
+  }, [state, commit])
 
   const reset = useCallback(() => {
     repo.clear()
@@ -90,5 +103,5 @@ export function useBank(repo: BankRepository = defaultRepo): Bank {
 
   const derived = useMemo(() => (state ? deriveState(state) : null), [state])
 
-  return { state, derived, newGame, credit, debit, transfer, takeLoan, repayLoan, reset }
+  return { state, derived, newGame, credit, debit, transfer, takeLoan, repayLoan, undo, reset }
 }

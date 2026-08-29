@@ -49,7 +49,7 @@ test('every player starts at the starting balance with no debt', () => {
 test('a bank credit increases a player balance', () => {
   const { players } = deriveState(
     baseState([
-      { kind: 'transaction', id: 't1', from: BANK, to: 'p1', amount: 500, at: 'x' },
+      { kind: 'transaction', id: 't1', op: 'o1', from: BANK, to: 'p1', amount: 500, at: 'x' },
     ]),
   )
   expect(players.find((p) => p.id === 'p1')!.balance).toBe(1500)
@@ -58,7 +58,7 @@ test('a bank credit increases a player balance', () => {
 test('a debit to the bank decreases a player balance (negatives allowed)', () => {
   const { players } = deriveState(
     baseState([
-      { kind: 'transaction', id: 't1', from: 'p1', to: BANK, amount: 1200, at: 'x' },
+      { kind: 'transaction', id: 't1', op: 'o1', from: 'p1', to: BANK, amount: 1200, at: 'x' },
     ]),
   )
   expect(players.find((p) => p.id === 'p1')!.balance).toBe(-200)
@@ -67,7 +67,7 @@ test('a debit to the bank decreases a player balance (negatives allowed)', () =>
 test('a transfer moves money between two players', () => {
   const { players } = deriveState(
     baseState([
-      { kind: 'transaction', id: 't1', from: 'p1', to: 'p2', amount: 300, at: 'x' },
+      { kind: 'transaction', id: 't1', op: 'o1', from: 'p1', to: 'p2', amount: 300, at: 'x' },
     ]),
   )
   expect(players.find((p) => p.id === 'p1')!.balance).toBe(700)
@@ -77,8 +77,8 @@ test('a transfer moves money between two players', () => {
 test('loan changes accumulate into per-type debt', () => {
   const { players } = deriveState(
     baseState([
-      { kind: 'loanChange', id: 'l1', player: 'p1', loanType: 'home', delta: 2000, at: 'x' },
-      { kind: 'loanChange', id: 'l2', player: 'p1', loanType: 'home', delta: -500, at: 'x' },
+      { kind: 'loanChange', id: 'l1', op: 'o1', player: 'p1', loanType: 'home', delta: 2000, at: 'x' },
+      { kind: 'loanChange', id: 'l2', op: 'o2', player: 'p1', loanType: 'home', delta: -500, at: 'x' },
     ]),
   )
   const p1 = players.find((p) => p.id === 'p1')!
@@ -89,8 +89,8 @@ test('loan changes accumulate into per-type debt', () => {
 test('debt totals across multiple loan types', () => {
   const { players } = deriveState(
     baseState([
-      { kind: 'loanChange', id: 'l1', player: 'p1', loanType: 'home', delta: 2000, at: 'x' },
-      { kind: 'loanChange', id: 'l2', player: 'p1', loanType: 'car', delta: 500, at: 'x' },
+      { kind: 'loanChange', id: 'l1', op: 'o1', player: 'p1', loanType: 'home', delta: 2000, at: 'x' },
+      { kind: 'loanChange', id: 'l2', op: 'o2', player: 'p1', loanType: 'car', delta: 500, at: 'x' },
     ]),
   )
   const p1 = players.find((p) => p.id === 'p1')!

@@ -7,6 +7,7 @@ export type AccountId = string
 export interface Transaction {
   kind: 'transaction'
   id: string
+  op: string // groups the events of one user operation (for undo)
   from: AccountId
   to: AccountId
   amount: number
@@ -17,6 +18,7 @@ export interface Transaction {
 export interface LoanChange {
   kind: 'loanChange'
   id: string
+  op: string // groups the events of one user operation (for undo)
   player: AccountId
   loanType: string // references a LoanType id from the profile
   delta: number // + = take loan (debt grows), - = repay
@@ -44,9 +46,10 @@ export interface GameProfile {
   currencyLabel: string
 }
 
-// Bumped to 2 when loan types were added to the profile; older saved games are
-// no longer compatible and are rejected on load (the app offers a new game).
-export const SCHEMA_VERSION = 2
+// Bumped to 2 when loan types were added, and to 3 when events gained an `op`
+// group id for undo. Incompatible older saves are rejected on load (the app
+// offers a new game).
+export const SCHEMA_VERSION = 3
 
 export interface GameState {
   schemaVersion: number

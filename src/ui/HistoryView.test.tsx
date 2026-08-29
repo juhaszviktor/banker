@@ -25,8 +25,8 @@ test('shows an empty message when there are no events', () => {
 
 test('renders a transaction with resolved player names, newest first', () => {
   renderHistory([
-    { kind: 'transaction', id: 't1', from: BANK, to: 'p1', amount: 500, at: '2026-01-01T10:00:00.000Z' },
-    { kind: 'transaction', id: 't2', from: 'p1', to: 'p2', amount: 200, at: '2026-01-01T11:00:00.000Z' },
+    { kind: 'transaction', id: 't1', op: 'o1', from: BANK, to: 'p1', amount: 500, at: '2026-01-01T10:00:00.000Z' },
+    { kind: 'transaction', id: 't2', op: 'o2', from: 'p1', to: 'p2', amount: 200, at: '2026-01-01T11:00:00.000Z' },
   ])
   const items = screen.getAllByRole('listitem')
   // Newest (t2) first.
@@ -38,7 +38,7 @@ test('renders a transaction with resolved player names, newest first', () => {
 
 test('renders a loan event with its loan type name', () => {
   renderHistory([
-    { kind: 'loanChange', id: 'l1', player: 'p1', loanType: 'home', delta: 2000, at: '2026-01-01T10:00:00.000Z' },
+    { kind: 'loanChange', id: 'l1', op: 'o1', player: 'p1', loanType: 'home', delta: 2000, at: '2026-01-01T10:00:00.000Z' },
   ])
   expect(screen.getByText(/Loan taken/)).toBeInTheDocument()
   expect(screen.getByText(/Home loan/)).toBeInTheDocument()

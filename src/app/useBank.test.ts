@@ -83,6 +83,42 @@ test('state is loaded from the repository on mount', () => {
   expect(result.current.state).toEqual(existing)
 })
 
+test('undo reverses the last operation', () => {
+  const { result } = renderHook(() => useBank(fakeRepo()))
+  act(() => result.current.newGame(profile))
+  act(() => result.current.credit('p1', 500))
+  act(() => result.current.debit('p1', 200))
+  act(() => result.current.undo())
+  const p1 = result.current.derived!.players.find((p) => p.id === 'p1')!
+  // The debit is undone; the credit remains.
+  expect(p1.balance).toBe(1500)
+})
+
+test('undo removes both events of a loan operation', () => {
+  const { result } = renderHook(() => useBank(fakeRepo()))
+  act(() => result.current.newGame(profile))
+  act(() => result.current.takeLoan('p1', 'home', 2000))
+  act(() => result.current.undo())
+  const p1 = result.current.derived!.players.find((p) => p.id === 'p1')!
+  expect(p1.balance).toBe(1000)
+  expect(p1.debt).toBe(0)
+  expect(result.current.state!.events).toHaveLength(0)
+})
+
+test('undo is repeatable and a no-op on an empty log', () => {
+  const { result } = renderHook(() => useBank(fakeRepo()))
+  act(() => result.current.newGame(profile))
+  act(() => result.current.credit('p1', 500))
+  act(() => result.current.credit('p2', 300))
+  act(() => result.current.undo())
+  act(() => result.current.undo())
+  act(() => result.current.undo()) // extra undo does nothing
+  const byId = Object.fromEntries(result.current.derived!.players.map((p) => [p.id, p.balance]))
+  expect(byId.p1).toBe(1000)
+  expect(byId.p2).toBe(1000)
+  expect(result.current.state!.events).toHaveLength(0)
+})
+
 test('reset clears the game', () => {
   const { result } = renderHook(() => useBank(fakeRepo()))
   act(() => result.current.newGame(profile))
