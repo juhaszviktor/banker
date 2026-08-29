@@ -1,6 +1,8 @@
 :root {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
+  --gap: 0.75rem;
+  --radius: 0.75rem;
 }
 
 * {
@@ -9,5 +11,225 @@
 
 body {
   margin: 0;
+}
+
+.app {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--gap);
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+/* Mobile-first: single column of large, thumb-friendly cards. */
+.player-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+
+/* Wider screens: cards flow into a responsive grid. */
+@media (min-width: 40rem) {
+  .player-grid {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+}
+
+.player-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: var(--radius);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: 4.5rem;
+}
+
+.player-card__name {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.player-card__balance {
+  font-variant-numeric: tabular-nums;
+}
+
+.player-card__debt {
+  color: #c0392b;
+  font-size: 0.9rem;
+}
+
+/* Forms: new game + action sheet share input/label styling. */
+.new-game,
+.action-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+
+.new-game label,
+.action-sheet label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.new-game input,
+.new-game textarea,
+.action-sheet input,
+.action-sheet select {
+  font: inherit;
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+}
+
+.new-game fieldset {
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.new-game legend {
+  font-weight: 600;
+  padding: 0 0.35rem;
+}
+
+.new-game__player-row,
+.new-game__loan-type-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.new-game__player-row input,
+.new-game__loan-type-row input {
+  flex: 1;
+}
+
+.new-game__remove {
+  flex: 0 0 auto;
+  min-width: 2.75rem;
+  padding: 0.5rem;
+  line-height: 1;
+}
+
+.new-game__add {
+  align-self: flex-start;
+  background: transparent;
+}
+
+button {
+  font: inherit;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  cursor: pointer;
+  min-height: 2.75rem; /* comfortable touch target */
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Action sheet docks to the bottom on phones, floats as a panel on wide screens. */
+.action-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: var(--gap);
+  border-top: 1px solid rgba(128, 128, 128, 0.5);
+  background: Canvas;
+  box-shadow: 0 -0.5rem 1.5rem rgba(0, 0, 0, 0.15);
+  z-index: 10;
+}
+
+.action-sheet h2 {
+  margin: 0;
+}
+
+.action-sheet__loan-breakdown {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgba(128, 128, 128, 0.12);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.action-sheet__buttons,
+.action-sheet__loan-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.action-sheet__loans,
+.action-sheet__transfer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .action-sheet {
+    position: static;
+    max-height: none;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    border-radius: var(--radius);
+    box-shadow: none;
+  }
+}
+
+.history {
+  margin-top: 1.5rem;
+}
+
+.history ul {
+  list-style: none;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.history li {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgba(128, 128, 128, 0.12);
+  font-variant-numeric: tabular-nums;
 }
