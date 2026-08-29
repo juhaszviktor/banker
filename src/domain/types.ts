@@ -44,7 +44,9 @@ export interface GameProfile {
   currencyLabel: string
 }
 
-export const SCHEMA_VERSION = 1
+// Bumped to 2 when loan types were added to the profile; older saved games are
+// no longer compatible and are rejected on load (the app offers a new game).
+export const SCHEMA_VERSION = 2
 
 export interface GameState {
   schemaVersion: number

@@ -54,6 +54,21 @@ test('load returns null on mismatched schema version', () => {
   expect(repo.load()).toBeNull()
 })
 
+test('load rejects an older, pre-loanTypes saved game (schema v1)', () => {
+  const storage = fakeStorage()
+  // A game saved before loan types existed: schema v1, profile has no loanTypes.
+  storage.setItem(
+    GAME_KEY,
+    JSON.stringify({
+      schemaVersion: 1,
+      profile: { players: [{ id: 'p1', name: 'Alice' }], startingBalance: 1000, currencyLabel: 'Ft' },
+      events: [],
+    }),
+  )
+  const repo = new LocalStorageRepository(storage)
+  expect(repo.load()).toBeNull()
+})
+
 test('clear removes stored state', () => {
   const storage = fakeStorage()
   const repo = new LocalStorageRepository(storage)
